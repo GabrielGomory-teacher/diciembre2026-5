@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>Final English Exam - 5th Year CABA (Model 3)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --primary: #4c1d95; --secondary: #6d28d9; --bg: #f1f5f9; --text: #1e293b; --danger: #dc2626; --success: #16a34a; }
+        * { box-sizing: border-box; user-select: none; }
+        input, textarea, select { user-select: text !important; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
+        #start-screen { max-width: 620px; margin: 50px auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        .form-group { margin-bottom: 18px; text-align: left; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 16px; }
+        .btn { background: var(--secondary); color: white; border: none; padding: 14px 28px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        .btn:hover { filter: brightness(1.1); }
+        .btn-danger { background: var(--danger); }
+        #exam-header { display: none; position: fixed; top: 0; left: 0; width: 100%; background: var(--primary); color: white; padding: 12px 30px; z-index: 1000; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .badge { background: rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 20px; font-weight: bold; }
+        .warning-badge { background: var(--danger); }
+        #exam-container { display: none; max-width: 920px; margin: 85px auto 50px auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .reading-box { background: #f5f3ff; border-left: 5px solid var(--secondary); padding: 20px; margin-bottom: 30px; border-radius: 0 8px 8px 0; }
+        h2 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 35px; display: flex; justify-content: space-between; align-items: center; font-size: 19px; }
+        .pts-tag { font-size: 12px; background: #e2e8f0; color: #334155; padding: 3px 10px; border-radius: 12px; }
+        .question-block { margin-bottom: 16px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+        input[type="text"], select, textarea { padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 15px; margin-top: 5px; }
+        .full-input { width: 100%; }
+        .inline-input { width: 185px; }
+        #security-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.96); color: white; z-index: 9999; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body class="notranslate">
+
+<div id="security-modal">
+    <h1 style="color: #ef4444; font-size: 2.2em;">⚠️ SECURITY ALERT (-0.50 PTS PENALTY)</h1>
+    <p style="font-size: 1.1em; max-width: 600px;">You left fullscreen mode, minimized the browser, or switched tabs/windows. This activity has been logged with a timestamp and deducts <strong>0.50 points</strong> from your grade.</p>
+    <button class="btn" onclick="returnToFullscreen()">Return to Exam</button>
+</div>
+
+<div id="start-screen">
+    <h1 style="color: var(--primary); margin-bottom: 5px;">Integrative English Exam — 5th Year (CABA)</h1>
+    <p style="color: var(--secondary); font-weight: bold; margin-top: 0;">MODEL 3: Digital Journalism & Fact-Checking</p>
+    <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: left; font-size: 14px;">
+        <strong>⚠️ Exam Rules:</strong>
+        <ul style="margin-bottom: 0;">
+            <li><strong>Time limit:</strong> 60 minutes.</li>
+            <li><strong>Single attempt:</strong> Do not reload or close this window.</li>
+            <li><strong>Security & Penalty:</strong> Page translation is disabled. Exiting fullscreen or switching tabs deducts <strong>0.50 points</strong> per incident.</li>
+            <li><strong>Submission:</strong> A PDF report will be downloaded automatically at the end. Upload it to <strong>Google Classroom</strong>.</li>
+        </ul>
+    </div>
+    <div class="form-group">
+        <label for="student-name">Full Name (Apellido y Nombre):</label>
+        <input type="text" id="student-name" placeholder="e.g. Méndez, Clara" autocomplete="off">
+    </div>
+    <div class="form-group">
+        <label for="student-course">Course / Division (Curso):</label>
+        <input type="text" id="student-course" placeholder="e.g. 5° 3°" autocomplete="off">
+    </div>
+    <button type="button" class="btn" onclick="startExam()">Start Evaluation</button>
+</div>
+
+<div id="exam-header">
+    <div><strong id="display-student"></strong> | <span id="display-course"></span></div>
+    <div>
+        <span class="badge">⏱️ Time: <span id="timer">60:00</span></span>
+        <span class="badge warning-badge" style="margin-left: 10px;">⚠️ Exits: <span id="exit-count">0</span> (-<span id="penalty-display">0.00</span> pts)</span>
+    </div>
+</div>
+
+<div id="exam-container">
+    <div class="reading-box">
+        <h3 style="margin-top:0; color:var(--primary);">Reading Comprehension: Fighting Fake News at School</h3>
+        <p>My name is Clara Méndez, I am 17 years old, and I was born in Colegiales, Buenos Aires, where I still live with my brother. I enjoy writing investigative articles and recording podcasts, and I am very good at verifying digital sources. Next Wednesday, our school newspaper team and I are attending a Youth Media Forum at the Cultural Center Recoleta. We have investigated viral rumors on social media for four months, and we have already published ten fact-checking guides for teenagers.</p>
+        <p>Last year, false news about local school closures caused unnecessary panic among families. Therefore, we decided to launch a digital verification club to teach critical reading skills. While we were recording a podcast episode in our school library, an experienced journalist from a national newspaper visited us and offered free workshops on media literacy. If teenagers verify information before sharing it, online misinformation will decrease significantly. However, our literature teacher always reminds us: "You won't earn readers' trust unless you check every source twice."</p>
+        <p>Nowadays, our fact-checking articles are read by hundreds of students every week, and short educational videos are being edited by our audiovisual team. In my opinion, media literacy is the most essential skill we have ever learned, and critical thinking is much more valuable than memorizing headlines. Tomorrow afternoon, I am meeting the forum organizers to confirm our presentation schedule. I am sure our workshop is going to help many young people detect fake news!</p>
+    </div>
+
+    <h2><span>1. Reading Comprehension: True or False (Justify ALL answers)</span> <span class="pts-tag">2.75 pts (1.50 Auto + 1.25 Teacher)</span></h2>
+    <div class="question-block">
+        <p><strong>a)</strong> Clara lives in Recoleta.</p>
+        <select id="q1a_tf"><option value="">Select...</option><option value="True">True</option><option value="False">False</option></select>
+        <input type="text" id="q1a_just" class="full-input" placeholder="Justification in English (Teacher Manual Review - 0.50 pts)...">
+    </div>
+    <div class="question-block">
+        <p><strong>b)</strong> An experienced journalist offered free workshops on media literacy.</p>
+        <select id="q1b_tf"><option value="">Select...</option><option value="True">True</option><option value="False">False</option></select>
+        <input type="text" id="q1b_just" class="full-input" placeholder="Justification in English (Teacher Manual Review - 0.50 pts)...">
+    </div>
+    <div class="question-block">
+        <p><strong>c)</strong> They haven't published any fact-checking guides yet.</p>
+        <select id="q1c_tf"><option value="">Select...</option><option value="True">True</option><option value="False">False</option></select>
+        <input type="text" id="q1c_just" class="full-input" placeholder="Justification in English (Teacher Manual Review - 0.25 pts)...">
+    </div>
+
+    <h2><span>2. Personal Profile: 1st to 3rd Person Singular (Present Simple)</span> <span class="pts-tag">1.00 pt (0.25 each)</span></h2>
+    <div class="question-block">
+        Clara Méndez <input type="text" id="q2_1" class="inline-input" placeholder="(be)"> 17 years old. She <input type="text" id="q2_2" class="inline-input" placeholder="(live)"> in Colegiales. She <input type="text" id="q2_3" class="inline-input" placeholder="(enjoy)"> recording podcasts, and she <input type="text" id="q2_4" class="inline-input" placeholder="(not / believe)"> fake news.
+    </div>
+
+    <h2><span>3. Vocabulary: Matching</span> <span class="pts-tag">1.00 pt (0.25 each)</span></h2>
+    <div class="question-block">
+        <p><strong>Definitions:</strong> A) False or inaccurate information | B) Origin of information | C) Ability to analyze media critically | D) Unverified stories spreading quickly</p>
+        <p>1. Sources: <input type="text" id="q3_1" style="width:50px;" maxlength="1"> &nbsp;&nbsp;
+           2. Rumors: <input type="text" id="q3_2" style="width:50px;" maxlength="1"> &nbsp;&nbsp;
+           3. Media literacy: <input type="text" id="q3_3" style="width:50px;" maxlength="1"> &nbsp;&nbsp;
+           4. Misinformation: <input type="text" id="q3_4" style="width:50px;" maxlength="1"></p>
+    </div>
+
+    <h2><span>4. Noun Phrase Analysis (Construcción Nominal)</span> <span class="pts-tag">0.50 pts (0.25 each)</span></h2>
+    <p>Analyze the noun phrase from the text: <strong>"the most essential skill"</strong></p>
+    <div class="question-block">
+        <p>a) <strong>Head Noun (Núcleo):</strong> <input type="text" id="q4_head" class="inline-input"></p>
+        <p>b) <strong>Pre-modifiers (Pre-modificadores):</strong> <input type="text" id="q4_mod" class="inline-input"></p>
+    </div>
+
+    <h2><span>5. Grammar in Context: Fill in the gaps</span> <span class="pts-tag">1.50 pts (0.25 each)</span></h2>
+    <div class="question-block">
+        <p>1. Last year, false news <input type="text" id="q5_1" class="inline-input" placeholder="(cause)"> panic among families. <em>(Past Simple)</em></p>
+        <p>2. We <input type="text" id="q5_2" class="inline-input" placeholder="(already / publish)"> ten fact-checking guides. <em>(Present Perfect)</em></p>
+        <p>3. Look at the number of comments on that fake post! It <input type="text" id="q5_3" class="inline-input" placeholder="(go)"> viral soon. <em>(Prediction with evidence)</em></p>
+        <p>4. "This link looks suspicious." - "Don't worry, I <input type="text" id="q5_4" class="inline-input" placeholder="(check)"> it right now!" <em>(Spontaneous decision)</em></p>
+        <p>5. Next Wednesday, our team <input type="text" id="q5_5" class="inline-input" placeholder="(attend)"> the Youth Media Forum. <em>(Fixed arrangement)</em></p>
+        <p>6. Without reliable evidence, readers <input type="text" id="q5_6" class="inline-input" placeholder="(not / trust)"> your article. <em>(Future Simple negative - won't)</em></p>
+    </div>
+
+    <h2><span>6. Conditionals (Type 0 & Type 1)</span> <span class="pts-tag">0.50 pts (0.25 each)</span></h2>
+    <div class="question-block">
+        <p>1. (Type 0) If people share unverified posts, rumors <input type="text" id="q6_1" class="inline-input" placeholder="(spread)"> fast.</p>
+        <p>2. (Type 1) If teenagers verify news before sharing, misinformation <input type="text" id="q6_2" class="inline-input" placeholder="(decrease)">.</p>
+    </div>
+
+    <h2><span>7. Comparatives and Superlatives (Regular & Irregular)</span> <span class="pts-tag">0.50 pts (0.25 each)</span></h2>
+    <div class="question-block">
+        <p>1. Checking original sources is <input type="text" id="q7_1" class="inline-input" placeholder="(good)"> than trusting anonymous accounts. <em>(Irregular comparative)</em></p>
+        <p>2. Spreading manipulated videos is <input type="text" id="q7_2" class="inline-input" placeholder="(bad)"> form of digital manipulation. <em>(Irregular superlative)</em></p>
+    </div>
+
+    <h2><span>8. Active and Passive Voice</span> <span class="pts-tag">0.50 pts</span></h2>
+    <div class="question-block">
+        <p><strong>Active:</strong> Hundreds of students read our fact-checking articles every week.</p>
+        <p><strong>Passive:</strong> Our fact-checking articles <input type="text" id="q8_1" style="width: 460px;" placeholder="Complete the passive sentence..."></p>
+    </div>
+
+    <h2><span>9. Word Order & Question Formation</span> <span class="pts-tag">0.75 pts (0.25 + 0.50)</span></h2>
+    <div class="question-block">
+        <p>1. <em>Put in order (Yes/No Question - 0.25 pts):</em> <strong>ever / you / read / have / a school newspaper / ?</strong></p>
+        <input type="text" id="q9_1" class="full-input">
+        <p>2. <em>Put in order (Wh- Question - 0.50 pts):</em> <strong>did / launch / why / the students / a verification club / ?</strong></p>
+        <input type="text" id="q9_2" class="full-input">
+    </div>
+
+    <h2><span>10. Writing Production (Teacher Manual Review)</span> <span class="pts-tag">1.00 pt (Teacher Review)</span></h2>
+    <div class="question-block">
+        <p>Write a short paragraph (4–5 sentences) in English explaining: 1) what you are going to do next weekend (intentions), 2) one confirmed arrangement for next week (Present Continuous), and 3) a prediction about social media in 2050 (will/won't):</p>
+        <textarea id="q10_open" rows="4" class="full-input" placeholder="Write your paragraph in English..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 35px;">
+        <button type="button" class="btn btn-danger" style="font-size: 18px; padding: 16px 40px;" onclick="finishExam(false)">Finish Exam & Download PDF Report</button>
+    </div>
+</div>
+
+<script>
+    const EXAM_ID = "EVAL_INTEGRADORA_5TO_M3";
+    const PENALTY_PER_EXIT = 0.50;
+    let studentName = "";
+    let studentCourse = "";
+    let startTime = null;
+    let exitCount = 0;
+    let securityLog = [];
+    let lastBlurTime = null;
+    let timeRemaining = 60 * 60;
+    let timerInterval = null;
+    let examActive = false;
+
+    window.onload = function() {
+        if (localStorage.getItem(EXAM_ID + "_COMPLETED") === "true") {
+            document.getElementById("start-screen").innerHTML = `
+                <h1 style="color: var(--danger);">⛔ Access Denied</h1>
+                <p>You have already completed this exam in this browser. Only <strong>one attempt</strong> is allowed.</p>
+            `;
+        }
+    };
+
+    function startExam() {
+        studentName = document.getElementById("student-name").value.trim();
+        studentCourse = document.getElementById("student-course").value.trim();
+        if (!studentName || !studentCourse) { alert("Please enter your Full Name and Course before starting."); return; }
+
+        let elem = document.documentElement;
+        if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("exam-header").style.display = "flex";
+        document.getElementById("exam-container").style.display = "block";
+        document.getElementById("display-student").innerText = studentName;
+        document.getElementById("display-course").innerText = studentCourse;
+
+        startTime = new Date();
+        examActive = true;
+        startTimer();
+        activateSecurityListeners();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            let mins = Math.floor(timeRemaining / 60);
+            let secs = timeRemaining % 60;
+            document.getElementById("timer").innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("Time is up (60 minutes)! Your PDF report will now be generated.");
+                finishExam(true);
+            }
+        }, 1000);
+    }
+
+    function activateSecurityListeners() {
+        document.addEventListener("visibilitychange", () => {
+            if (!examActive) return;
+            if (document.hidden) {
+                lastBlurTime = new Date();
+                registerSecurityBreach("Tab switched / Browser minimized");
+            } else if (lastBlurTime) {
+                let awaySecs = Math.round((new Date() - lastBlurTime) / 1000);
+                if (securityLog.length > 0) securityLog[securityLog.length - 1] += ` (Away for ${awaySecs}s)`;
+                lastBlurTime = null;
+            }
+        });
+        document.addEventListener("fullscreenchange", () => {
+            if (!document.fullscreenElement && examActive) registerSecurityBreach("Exited Fullscreen mode");
+        });
+        document.addEventListener("contextmenu", e => { if (examActive) e.preventDefault(); });
+        document.addEventListener("keydown", e => {
+            if (!examActive) return;
+            if (e.key === "F12" || (e.ctrlKey && ["c","v","u","t","n"].includes(e.key.toLowerCase()))) e.preventDefault();
+        });
+    }
+
+    function registerSecurityBreach(reason) {
+        exitCount++;
+        const nowStr = new Date().toLocaleTimeString();
+        securityLog.push(`#${exitCount} at ${nowStr} - ${reason}`);
+        document.getElementById("exit-count").innerText = exitCount;
+        document.getElementById("penalty-display").innerText = (exitCount * PENALTY_PER_EXIT).toFixed(2);
+        document.getElementById("security-modal").style.display = "flex";
+    }
+
+    function returnToFullscreen() {
+        document.getElementById("security-modal").style.display = "none";
+        let elem = document.documentElement;
+        if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+    }
+
+    function normalize(str) { return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, ''); }
+
+    function checkAuto(userVal, validAnswers, points) {
+        let cleanUser = normalize(userVal);
+        if (!cleanUser) return { status: "UNANSWERED", icon: "⚪", earned: 0, max: points, display: "(Unanswered)" };
+        let isMatch = validAnswers.some(ans => normalize(ans) === cleanUser);
+        if (isMatch) return { status: "CORRECT", icon: "✅", earned: points, max: points, display: userVal };
+        return { status: "INCORRECT", icon: "❌", earned: 0, max: points, display: userVal };
+    }
+
+    function finishExam(autoSubmitted) {
+        if (!autoSubmitted) {
+            if (!confirm("Are you sure you want to submit your exam? You cannot edit your answers afterwards.")) return;
+        }
+        examActive = false;
+        clearInterval(timerInterval);
+        localStorage.setItem(EXAM_ID + "_COMPLETED", "true");
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+
+        const endTime = new Date();
+        const elapsedMs = endTime - startTime;
+        const resolutionTimeStr = `${Math.floor(elapsedMs / 60000)} min ${Math.floor((elapsedMs % 60000) / 1000)} sec`;
+
+        const autoItems = [
+            { q: "1.a) Reading T/F Selection", res: checkAuto(document.getElementById("q1a_tf").value, ["False"], 0.50), correct: "False" },
+            { q: "1.b) Reading T/F Selection", res: checkAuto(document.getElementById("q1b_tf").value, ["True"], 0.50), correct: "True" },
+            { q: "1.c) Reading T/F Selection", res: checkAuto(document.getElementById("q1c_tf").value, ["False"], 0.50), correct: "False" },
+            { q: "2.1) 3rd Person Present Simple (be)", res: checkAuto(document.getElementById("q2_1").value, ["is"], 0.25), correct: "is" },
+            { q: "2.2) 3rd Person Present Simple (live)", res: checkAuto(document.getElementById("q2_2").value, ["lives"], 0.25), correct: "lives" },
+            { q: "2.3) 3rd Person Present Simple (enjoy)", res: checkAuto(document.getElementById("q2_3").value, ["enjoys"], 0.25), correct: "enjoys" },
+            { q: "2.4) 3rd Person Present Simple (not / believe)", res: checkAuto(document.getElementById("q2_4").value, ["doesn't believe", "does not believe"], 0.25), correct: "doesn't believe" },
+            { q: "3.1) Matching: Sources", res: checkAuto(document.getElementById("q3_1").value, ["b"], 0.25), correct: "B" },
+            { q: "3.2) Matching: Rumors", res: checkAuto(document.getElementById("q3_2").value, ["d"], 0.25), correct: "D" },
+            { q: "3.3) Matching: Media literacy", res: checkAuto(document.getElementById("q3_3").value, ["c"], 0.25), correct: "C" },
+            { q: "3.4) Matching: Misinformation", res: checkAuto(document.getElementById("q3_4").value, ["a"], 0.25), correct: "A" },
+            { q: "4.a) Noun Phrase - Head Noun", res: checkAuto(document.getElementById("q4_head").value, ["skill"], 0.25), correct: "skill" },
+            { q: "4.b) Noun Phrase - Pre-modifiers", res: checkAuto(document.getElementById("q4_mod").value, ["the most essential", "most essential"], 0.25), correct: "the most essential" },
+            { q: "5.1) Past Simple (cause)", res: checkAuto(document.getElementById("q5_1").value, ["caused"], 0.25), correct: "caused" },
+            { q: "5.2) Present Perfect (already / publish)", res: checkAuto(document.getElementById("q5_2").value, ["have already published", "'ve already published"], 0.25), correct: "have already published" },
+            { q: "5.3) Prediction with evidence (go)", res: checkAuto(document.getElementById("q5_3").value, ["is going to go", "'s going to go"], 0.25), correct: "is going to go" },
+            { q: "5.4) Spontaneous decision (check)", res: checkAuto(document.getElementById("q5_4").value, ["will check", "'ll check"], 0.25), correct: "will check" },
+            { q: "5.5) Fixed arrangement (attend)", res: checkAuto(document.getElementById("q5_5").value, ["is attending", "are attending"], 0.25), correct: "is attending / are attending" },
+            { q: "5.6) Future Simple negative (not / trust)", res: checkAuto(document.getElementById("q5_6").value, ["won't trust", "will not trust"], 0.25), correct: "won't trust" },
+            { q: "6.1) Conditional Type 0 (spread)", res: checkAuto(document.getElementById("q6_1").value, ["spread"], 0.25), correct: "spread" },
+            { q: "6.2) Conditional Type 1 (decrease)", res: checkAuto(document.getElementById("q6_2").value, ["will decrease", "'ll decrease"], 0.25), correct: "will decrease" },
+            { q: "7.1) Irregular Comparative (good)", res: checkAuto(document.getElementById("q7_1").value, ["better"], 0.25), correct: "better" },
+            { q: "7.2) Irregular Superlative (bad)", res: checkAuto(document.getElementById("q7_2").value, ["the worst", "worst"], 0.25), correct: "the worst" },
+            { q: "8.1) Passive Voice (Our fact-checking articles...)", res: checkAuto(document.getElementById("q8_1").value, ["are read by hundreds of students every week", "are read every week by hundreds of students"], 0.50), correct: "are read by hundreds of students every week." },
+            { q: "9.1) Word Order - Yes/No Question", res: checkAuto(document.getElementById("q9_1").value, ["have you ever read a school newspaper"], 0.25), correct: "Have you ever read a school newspaper?" },
+            { q: "9.2) Word Order - Wh- Question", res: checkAuto(document.getElementById("q9_2").value, ["why did the students launch a verification club"], 0.50), correct: "Why did the students launch a verification club?" }
+        ];
+
+        let rawAutoScore = 0;
+        autoItems.forEach(i => rawAutoScore += i.res.earned);
+        const penaltyTotal = exitCount * PENALTY_PER_EXIT;
+        const netAutoScore = Math.max(0, rawAutoScore - penaltyTotal);
+
+        const teacherItems = [
+            { q: "1.a) Justification (Max 0.50 pts - Teacher Review)", val: document.getElementById("q1a_just").value.trim(), ref: "She was born in Colegiales, where she still lives with her brother." },
+            { q: "1.b) Justification (Max 0.50 pts - Teacher Review)", val: document.getElementById("q1b_just").value.trim(), ref: "An experienced journalist visited them and offered free workshops on media literacy." },
+            { q: "1.c) Justification (Max 0.25 pts - Teacher Review)", val: document.getElementById("q1c_just").value.trim(), ref: "They have already published ten fact-checking guides for teenagers." },
+            { q: "10) Writing Production (Max 1.75 pts - Teacher Review)", val: document.getElementById("q10_open").value.trim(), ref: "Check correct use of 'going to', Present Continuous (arrangement), and 'will/won't'." }
+        ];
+
+        generatePDFReport(endTime, resolutionTimeStr, autoItems, teacherItems, rawAutoScore, penaltyTotal, netAutoScore);
+    }
+
+    function generatePDFReport(endTime, resolutionTimeStr, autoItems, teacherItems, rawAutoScore, penaltyTotal, netAutoScore) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        let y = 18;
+        const leftMargin = 15;
+        const pageWidth = 180;
+
+        doc.setFillColor(76, 29, 149);
+        doc.rect(0, 0, 210, 32, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont("helvetica", "bold");
+        doc.text("FINAL INTEGRATIVE ENGLISH EXAM REPORT - 5TH YEAR (CABA)", leftMargin, 14);
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "normal");
+        doc.text("MODEL 3: Digital Journalism & Fact-Checking", leftMargin, 23);
+
+        y = 42;
+        doc.setTextColor(30, 41, 59);
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text(`Student: ${studentName}`, leftMargin, y);
+        doc.text(`Course: ${studentCourse}`, 120, y);
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        doc.text(`Start Time: ${startTime.toLocaleTimeString()}`, leftMargin, y);
+        doc.text(`End Time: ${endTime.toLocaleTimeString()}`, 80, y);
+        doc.text(`Duration: ${resolutionTimeStr}`, 140, y);
+        y += 8;
+
+        doc.setFillColor(241, 245, 249);
+        doc.rect(leftMargin, y, pageWidth, 26, "F");
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(leftMargin, y, pageWidth, 26, "S");
+
+        y += 7;
+        doc.setFont("helvetica", "bold");
+        doc.text(`Auto-Graded Score (Raw): ${rawAutoScore.toFixed(2)} / 7.00 pts`, leftMargin + 4, y);
+        doc.setTextColor(220, 38, 38);
+        doc.text(`Fullscreen/Tab Exits: ${exitCount} (-${penaltyTotal.toFixed(2)} pts)`, 105, y);
+        y += 7;
+        doc.setTextColor(22, 163, 74);
+        doc.text(`NET AUTO SCORE (After Penalties): ${netAutoScore.toFixed(2)} / 7.00 pts`, leftMargin + 4, y);
+        doc.setTextColor(30, 41, 59);
+        doc.text(`Teacher Manual Review: _____ / 3.00 pts`, 105, y);
+        y += 7;
+        doc.setFontSize(11);
+        doc.text(`FINAL GRADE:  ${netAutoScore.toFixed(2)} + _____ (Teacher) = _______ / 10.00 pts`, leftMargin + 4, y);
+
+        y += 10;
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(185, 28, 28);
+        doc.text("SECURITY & FOCUS ACTIVITY LOG:", leftMargin, y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(51, 65, 85);
+        if (securityLog.length === 0) {
+            doc.text("No fullscreen exits, minimizations, or tab switches recorded. (Clean session)", leftMargin, y);
+            y += 6;
+        } else {
+            securityLog.forEach(entry => { doc.text(`- ${entry}`, leftMargin, y); y += 4.5; });
+            doc.setFontSize(8);
+            doc.text("*Note: Browser security blocks reading external tab URLs; exact timestamps & durations are logged.", leftMargin, y);
+            y += 6;
+        }
+
+        y += 3;
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(76, 29, 149);
+        doc.text("PART A: AUTO-GRADED ITEMS (Legend: [OK] Correct | [X] Incorrect | [O] Unanswered)", leftMargin, y);
+        y += 6;
+
+        autoItems.forEach(item => {
+            if (y > 272) { doc.addPage(); y = 18; }
+            let tag = "[O] UNANSWERED";
+            doc.setTextColor(100, 116, 139);
+            if (item.res.status === "CORRECT") { tag = "[OK] CORRECT"; doc.setTextColor(22, 163, 74); }
+            else if (item.res.status === "INCORRECT") { tag = "[X] INCORRECT"; doc.setTextColor(220, 38, 38); }
+
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "bold");
+            doc.text(`${item.q}  -->  ${tag} (${item.res.earned}/${item.res.max} pts)`, leftMargin, y);
+            y += 4.5;
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(30, 41, 59);
+            let splitLines = doc.splitTextToSize(`Student: ${item.res.display}   |   Correct Answer: ${item.correct}`, pageWidth);
+            doc.text(splitLines, leftMargin + 3, y);
+            y += (splitLines.length * 4.5) + 2;
+        });
+
+        if (y > 235) { doc.addPage(); y = 18; }
+        y += 4;
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(76, 29, 149);
+        doc.text("PART B: TEACHER MANUAL REVIEW ITEMS (3.00 PTS TOTAL)", leftMargin, y);
+        y += 6;
+
+        teacherItems.forEach(t => {
+            if (y > 265) { doc.addPage(); y = 18; }
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(180, 83, 9);
+            let statusStr = t.val ? "[REVIEW] TEACHER GRADING" : "[O] UNANSWERED (0.00 pts)";
+            doc.text(`${t.q}  -->  ${statusStr}`, leftMargin, y);
+            y += 4.5;
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(30, 41, 59);
+            let sLines = doc.splitTextToSize(`Student: ${t.val || "(Unanswered)"}`, pageWidth);
+            doc.text(sLines, leftMargin + 3, y);
+            y += sLines.length * 4.5;
+            doc.setTextColor(71, 85, 105);
+            let rLines = doc.splitTextToSize(`Suggested Key: ${t.ref}`, pageWidth);
+            doc.text(rLines, leftMargin + 3, y);
+            y += (rLines.length * 4.5) + 3;
+        });
+
+        const safeName = studentName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        const fileName = `Exam_Report_5th_Model3_${safeName}.pdf`;
+        doc.save(fileName);
+
+        document.getElementById("exam-container").innerHTML = `
+            <div style="text-align: center; padding: 40px;">
+                <h1 style="color: var(--success);">✅ Evaluation Completed!</h1>
+                <p style="font-size: 18px;">Your PDF report <strong>${fileName}</strong> has been downloaded automatically.</p>
+                <p><strong>Net Auto Score:</strong> ${netAutoScore.toFixed(2)} / 7.00 pts (+ up to 3.00 pts from teacher review).</p>
+                <p style="background: #fef9c3; padding: 15px; border-radius: 8px; border: 1px solid #fde047;">
+                    <strong>Mandatory Final Step:</strong> Upload the downloaded PDF file to <strong>Google Classroom</strong>.
+                </p>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>

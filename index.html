@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>Evaluación Integradora Final de Inglés - 5° Año (CABA)</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --m1: #1d4ed8; /* Azul */
+            --m2: #047857; /* Verde */
+            --m3: #6d28d9; /* Violeta */
+            --m4: #be123c; /* Carmesí */
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg); color: var(--text);
+            min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .container {
+            background-color: var(--card-bg); max-width: 740px; width: 100%;
+            padding: 45px 35px; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.08); text-align: center;
+        }
+        h1 { color: #0f172a; font-size: 27px; margin-bottom: 8px; }
+        .subtitle { color: #64748b; font-size: 15px; margin-bottom: 24px; }
+        .instructions {
+            background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 16px 20px; margin-bottom: 28px; font-size: 14px; color: #334155; text-align: left; line-height: 1.6;
+        }
+        .grid-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        @media (max-width: 550px) { .grid-buttons { grid-template-columns: 1fr; } }
+        .model-btn {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 24px 18px; border-radius: 12px; text-decoration: none; color: white; font-weight: bold;
+            transition: transform 0.18s ease, box-shadow 0.18s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .model-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); filter: brightness(1.06); }
+        .model-title { font-size: 20px; margin-bottom: 4px; }
+        .model-topic { font-size: 13px; font-weight: normal; opacity: 0.92; }
+        .btn-1 { background-color: var(--m1); }
+        .btn-2 { background-color: var(--m2); }
+        .btn-3 { background-color: var(--m3); }
+        .btn-4 { background-color: var(--m4); }
+        .footer { margin-top: 30px; font-size: 12px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Evaluación Integradora de Inglés (Tres Bimestres)</h1>
+    <p class="subtitle">5° Año de Nivel Secundario — Ciudad Autónoma de Buenos Aires</p>
+
+    <div class="instructions">
+        <strong>📌 Reglas e Instrucciones Obligatorias:</strong>
+        <ul style="margin-left: 18px; margin-top: 6px;">
+            <li>Selecciona <strong>únicamente el modelo asignado</strong> por tu docente (Azul, Verde, Violeta o Rojo).</li>
+            <li>Dispones de <strong>60 minutos</strong> y <strong>un único intento</strong>.</li>
+            <li>La evaluación se ejecuta en <strong>Pantalla Completa</strong> y con la traducción deshabilitada. Cada salida de pantalla o cambio de pestaña queda registrado con marca de tiempo y descuenta <strong>0.50 puntos</strong>.</li>
+            <li>Al finalizar, se descargará un archivo <strong>PDF</strong> con tus resultados que deberás subir a <strong>Google Classroom</strong>.</li>
+        </ul>
+    </div>
+
+    <div class="grid-buttons">
+        <a href="evaluacion_integradora_modelo1.html" class="model-btn btn-1">
+            <span class="model-title">MODELO 1 (Azul)</span>
+            <span class="model-topic">Patagonia Glaciers & Climate Research</span>
+        </a>
+        <a href="evaluacion_integradora_modelo2.html" class="model-btn btn-2">
+            <span class="model-title">MODELO 2 (Verde)</span>
+            <span class="model-topic">Renewable Energy in Jujuy</span>
+        </a>
+        <a href="evaluacion_integradora_modelo3.html" class="model-btn btn-3">
+            <span class="model-title">MODELO 3 (Violeta)</span>
+            <span class="model-topic">Digital Journalism & Fact-Checking</span>
+        </a>
+        <a href="evaluacion_integradora_modelo4.html" class="model-btn btn-4">
+            <span class="model-title">MODELO 4 (Rojo)</span>
+            <span class="model-topic">Sustainable Architecture in Buenos Aires</span>
+        </a>
+    </div>
+
+    <div class="footer">Departamento de Lenguas Extranjeras — Inglés | Evaluación Integradora</div>
+</div>
+
+</body>
+</html>
